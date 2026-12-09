@@ -522,7 +522,11 @@ ifneq ($(KBUILD_SRC),)
 endif
 
 ifeq ($(cc-name),clang)
-ifneq ($(CROSS_COMPILE),)
+# Honor CLANG_TRIPLE even when CROSS_COMPILE is empty.  LLVM=1 builds pass the
+# target only through CLANG_TRIPLE; without --target= clang would compile for
+# the host triple and reject every arm64 flag (-ffixed-x18, -mcpu=, ...), which
+# makes all cc-option probes fail ("cannot use CONFIG_CC_STACKPROTECTOR_STRONG").
+ifneq ($(CROSS_COMPILE)$(CLANG_TRIPLE),)
 CLANG_TRIPLE	?= $(CROSS_COMPILE)
 CLANG_FLAGS	+= --target=$(notdir $(CLANG_TRIPLE:%-=%))
 ifeq ($(shell $(srctree)/scripts/clang-android.sh $(CC) $(CLANG_FLAGS)), y)
