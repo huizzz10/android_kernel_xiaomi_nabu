@@ -152,11 +152,21 @@ char *xstrdup(const char *s)
 
 char *xstrndup(const char *s, size_t n)
 {
+	size_t len;
 	char *p;
 
-	p = strndup(s, n);
-	if (p)
-		return p;
-	fprintf(stderr, "Out of memory.\n");
-	exit(1);
+	/*
+	 * Do not use strndup(): it is POSIX.1-2008 and the host build can be
+	 * pinned to an older feature level (_XOPEN_SOURCE=600 gets injected by
+	 * ncurses' pkg-config file), which hides the prototype and makes newer
+	 * compilers reject the implicit declaration.
+	 */
+	for (len = 0; len < n && s[len]; len++)
+		;
+
+	p = xmalloc(len + 1);
+	memcpy(p, s, len);
+	p[len] = '\0';
+
+	return p;
 }
